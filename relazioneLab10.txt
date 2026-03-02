@@ -1,0 +1,32 @@
+NOME PROGETTO: asd 24/25 laboratorio 10 individuale.
+
+Questo progetto ha l'obbiettivo di implementare in C++ una struttura dati che modelli la gestione dei processi produttivi di un’industria semplificata. Gli oggetti prodotti, chiamati item, possono essere di due tipi: basic item e complex item, dove quest'ultimi dipendono dai primi. La struttura dati utilizzata è un grafo orientato in cui gli archi rappresentano le dipendenze tra item, ovvero l'arco(x, y) simboleggia che per costruire l'item x si ha bisogno dell'item y.
+L’implementazione dovrà supportare operazioni fondamentali come l’inserimento/rimozione di item, la gestione delle dipendenze, e il calcolo delle unità producibili dati i basic item disponibili.
+
+Il comando utilizzato per compilare è il seguente: g++  -std=c++11 -Wall list-array.cpp industry.cpp main.cpp -o main.
+
+Il grafo è stato rappresentato tramite una lista contente i vertici (st_Industry) a cui è stata collegata una lista contententi gli archi (st_Dipendency).
+
+La funzione createEmptyIndustry() restituisce un'industria vuota(emptyIndustry).
+
+La funzione insertBasicItem(Industry& indus, std::string name) inserisce un basic item di nome 'name' all'interno dell'industria 'indus' se non presente, altrimenti l’operazione fallisce senza effetti.
+
+La funzione insertItem(Industry& indus, std::string name, std::string* components, size_t s) inserisce un nuovo item di nome 'name' nell'industria 'indus' se non presente, altrimenti l’operazione fallisce senza effetti. I nomi degli item da cui dipende il nuovo item sono passati tramite un array di nome 'components' e lunghezza 's', se uno qualsiasi degli item indicati in 'components' non esiste nell'industria l’operazione fallisce senza effetti.
+
+La funzione isPresentItem(const Industry& indus, std::string name) stabilisce se l'item di nome 'name' è presente nell'industria 'indus'.
+
+La funzione removeItem(Industry& indus, std::string name) rimuove l'item di nome 'name' dall'industria 'indus' se esiste al suo interno, altrimenti l’operazione fallisce senza effetti. Inoltre verranno rimossi tutti gli item che dipendono direttamente o indirettamente da 'name', motivo per cui ho utilizzato la funzione listNeededByChain(const Industry& indus, std::string name ,list::List& lres) per capire quali item andavano rimossi. In questa funzione ho anche usato una funzione ausiliaria utile per la deallocazione di memoria delle liste di adiacenza così da non dover ripetere il procedimento più volte.
+
+La funzione addBasicItem(Industry& indus, std::string name, int v) aumenta o diminuisce la quantità del basic item di nome 'name' di un valore 'v'. La quantità risultante sarà il massimo tra la somma della quantità iniziale e 'v' e 0 in quanto questa non può diventare negativa. Se non esiste un basic item con quel nome l’operazione fallisce senza effetti.
+
+La funzione listNeed(const Industry& indus, std::string name, list::List& lres) riempie la lista 'lres' con i nomi degli item da cui l'item di nome 'name' dipende direttamente, se quest'ultimo non esiste la funzione imposta 'lres' a null pointer.
+
+La funzione listNeededBy(const Industry& indus, std::string name, list::List& lres) riempie la lista 'lres' con i nomi degli item che dipendono direttamente dall'item di nome 'name', se quest'ultimo non esiste la funzione imposta 'lres' a null pointer. La sua implementazione è stata fatta tramite due cicli while innestati: uno per scorrere la lista dei vertici e uno per scorrere quella delle dipendenze, così da poter inserire in 'lres' il vertice corrente nel caso in cui 'name' sia presente nella lista di adiacenza.
+
+La funzione listNeededByChain(const Industry& indus, std::string name ,list::List& lres) riempie la lista 'lres' con i nomi degli item che dipendono direttamente e indirettamente dall'item di nome 'name', se quest'ultimo non esiste la funzione imposta 'lres' a null pointer. La sua implementazione è stata fatta tramite l'utilizzo di una funzione ausiliaria listNeededByChainAux(const Industry& indus, std::string name ,list::List& lres) per permettere un utilizzo migliore della ricorsione. Infatti tramite la funzione listNeededBy(const Industry& indus, std::string name, list::List& lres) ho riempito la lista 'dirDep' per poi aggiungere i suoi elementi a 'lres' nel caso in cui non fossero già presenti, infine tramite la ricorsione si applica lo stesso ragionamento ai vertici i cui nomi sono presenti in 'dirDep'.
+
+La funzione howManyItem(const Industry& indus, std::string name, unsigned& res) calcola e memorizza nel parametro 'res' il numero massimo di item di nome 'name' che si possono costruire con le quantità dei basic item disponibili nel momento in cui la funzione è stata chiamata. Per realizzare questa funzione ho utilizzato due funzioni ausiliarie: basicItemNeeded(const Industry& indus, std::string name) e howManyItemAux(const Industry& indus, std::string name). La prima calcola quante unità di un basic item sono necessarie per costruire un'unità dell'item di nome 'name', mentre la seconda calcola quante unità sono richieste per produrre 'name' e divide la quantità disponibile per le unità richieste, inoltre tiene traccia del valore minimo che rappresenta la quantità massima producibile e che è ciò che verrà attribuito al parametro 'res'. Questa funzione si basa sulla seguente formula matematica: il minimo prendendo la parte intera della divisione tra la quantità disponibile di n (n rappresenta ogni basic item) e le unità richieste.
+
+Ho implementato le funzioni seguendo queste modalità perchè, nonostante io abbia tenuto in considerazione l'efficenza delle funzioni, sono dell'idea che un compromesso tra efficenza e manutenibilità e leggibilità fosse una soluzione migliore considerando le dimensioni e l'importanza di questo progetto.
+
+A cura di Sofia Rizzuti.
